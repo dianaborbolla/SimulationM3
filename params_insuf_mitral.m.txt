@@ -1,0 +1,32 @@
+%  params_insuf_mitral_v3.m
+
+Wlv  = 80;      Wrv  = 80;
+T    = 0.8;
+SBV  = 850;
+
+% Elastancias
+Elv  = 2.0;
+Erv  = 0.5;
+Eao  = 2.0;
+Evc  = 0.01;
+Epa  = 0.3;
+Epu  = 0.06;    % Ppu = 0.06 × 200 = 12 mmHg → congestión leve-moderada
+
+% Resistencias
+Rsys = 1.2;
+Rpul = 0.15;
+Rmt_fwd = 0.08;
+Rmt_rev = 0.80;
+Rav  = 0.03;
+Rtc  = 0.03;
+Rpv  = 0.02;
+
+VU_lv = 20;
+VU_rv = 20;
+
+% Condiciones iniciales equilibradas:
+% Pao_0 = 2.0 × 40 = 80 mmHg 
+% Ppu_0 = 0.06 × 200 = 12 mmHg 
+% VS_lv_0 = 130 → Vlv = 150 mL (dilatado pero no extremo)
+VS0 = [130; 50; 40; 390; 40; 200];
+%      130+50+40+390+40+200 = 850 = SBV

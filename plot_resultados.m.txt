@@ -1,0 +1,110 @@
+% =========================================================
+%  plot_resultados.m
+%  Ejecutar DESPUÉS de correr la simulación en Simulink.
+%  Grafica las señales guardadas en el Workspace.
+% =========================================================
+
+%% Verificar que los datos existen
+if ~exist('out','var')
+    error('No se encontraron datos. Asegúrate de haber corrido la simulación.');
+end
+
+% Extraer datos desde SimulationOutput
+Plv_sim  = out.Plv_sim;
+Pao_sim  = out.Pao_sim;
+Vlv_sim  = out.Vlv_sim;
+DPmt_sim = out.DPmt_sim;
+DPav_sim = out.DPav_sim;
+tout     = out.tout;
+%% Extraer solo los últimos 2 ciclos (estado estacionario)
+% El vector 'tout' tiene el tiempo; los datos duran 10 s
+% Los últimos 2 ciclos empiezan en t = 10 - 2*T = 10 - 1.2 = 8.8 s
+t_inicio = 8.8;
+idx = tout >= t_inicio;   % máscara lógica
+
+t_plot   = tout(idx) - t_inicio;   % tiempo relativo (empieza en 0)
+Plv_plot = Plv_sim(idx);
+Pao_plot = Pao_sim(idx);
+Vlv_plot = Vlv_sim(idx);
+DPmt_plot= DPmt_sim(idx);
+DPav_plot= DPav_sim(idx);
+
+%% --- FIGURA 1: Presiones y volumen en el tiempo ---
+figure('Name','Señales hemodinámicas — Paciente sano','NumberTitle','off',...
+       'Position',[50 50 900 600])
+
+% Subplot 1: Presiones
+subplot(2,1,1)
+plot(t_plot, Plv_plot, 'b-', 'LineWidth', 2); hold on
+plot(t_plot, Pao_plot, 'r--', 'LineWidth', 1.8)
+xlabel('Tiempo (s)')
+ylabel('Presión (mmHg)')
+title('Presión ventricular izquierda y aórtica')
+legend('P_{VI} (ventricular)', 'P_{Ao} (aórtica)', 'Location', 'northeast')
+grid on; ylim([-10 160])
+
+% Subplot 2: Volumen VI
+subplot(2,1,2)
+plot(t_plot, Vlv_plot, 'k-', 'LineWidth', 2)
+xlabel('Tiempo (s)')
+ylabel('Volumen VI (ml)')
+title('Volumen del ventrículo izquierdo')
+grid on
+
+%% --- FIGURA 2: Diagrama Presión-Volumen (P-V loop) ---
+figure('Name','Diagrama P-V — Ventrículo izquierdo','NumberTitle','off',...
+       'Position',[100 100 600 500])
+
+plot(Vlv_plot, Plv_plot, 'b-', 'LineWidth', 2)
+xlabel('Volumen VI (ml)')
+ylabel('Presión VI (mmHg)')
+title('Diagrama Presión-Volumen del ventrículo izquierdo')
+grid on
+
+% Marcar puntos de apertura/cierre valvular
+[~, i_max_p] = max(Plv_plot);   % punto de máxima presión (cierre aórtica)
+[~, i_min_p] = min(Plv_plot);   % punto de mínima presión (apertura mitral)
+hold on
+plot(Vlv_plot(i_max_p), Plv_plot(i_max_p), 'ro', 'MarkerSize', 10, ...
+     'DisplayName', 'Cierre válvula aórtica')
+plot(Vlv_plot(i_min_p), Plv_plot(i_min_p), 'gs', 'MarkerSize', 10, ...
+     'DisplayName', 'Mínima presión (apertura mitral)')
+legend('Location','northwest')
+
+%% --- FIGURA 3: Gradientes transvalvulares ---
+figure('Name','Gradientes transvalvulares','NumberTitle','off',...
+       'Position',[150 150 900 400])
+
+subplot(1,2,1)
+plot(t_plot, DPmt_plot, 'm-', 'LineWidth', 2)
+hold on
+yline(0, 'k--', 'LineWidth', 1)
+xlabel('Tiempo (s)')
+ylabel('ΔP (mmHg)')
+title('Gradiente mitral (Ppu − P_{VI})')
+legend('ΔP_{mt}','Cero')
+grid on
+
+subplot(1,2,2)
+plot(t_plot, DPav_plot, 'g-', 'LineWidth', 2)
+hold on
+yline(0, 'k--', 'LineWidth', 1)
+xlabel('Tiempo (s)')
+ylabel('ΔP (mmHg)')
+title('Gradiente aórtico (P_{VI} − P_{Ao})')
+legend('ΔP_{av}','Cero')
+grid on
+
+%% --- Imprimir índices hemodinámicos clave ---
+fprintf('\n========== ÍNDICES HEMODINÁMICOS ==========\n')
+fprintf('P sistólica VI:    %.1f mmHg\n', max(Plv_plot))
+fprintf('P diastólica VI:   %.1f mmHg\n', min(Plv_plot))
+fprintf('P sistólica Ao:    %.1f mmHg\n', max(Pao_plot))
+fprintf('P diastólica Ao:   %.1f mmHg\n', min(Pao_plot))
+fprintf('EDV (vol. fin diástole): %.1f ml\n', max(Vlv_plot))
+fprintf('ESV (vol. fin sístole):  %.1f ml\n', min(Vlv_plot))
+SV_calc = max(Vlv_plot) - min(Vlv_plot);
+EF_calc = 100 * SV_calc / max(Vlv_plot);
+fprintf('Volumen latido (SV):     %.1f ml\n', SV_calc)
+fprintf('Fracción de eyección:    %.1f %%\n', EF_calc)
+fprintf('===========================================\n\n')

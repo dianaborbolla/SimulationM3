@@ -1,0 +1,42 @@
+% =========================================================
+%  params_sano.m
+%  Ejecutar PRIMERO, antes de correr la simulación.
+%  Carga todos los parámetros en el Workspace de MATLAB.
+% =========================================================
+
+%% Parámetros del modelo (Tabla 1, Simulación 1 de Pironet)
+Wlv = 80;    
+Wrv = 80;
+T    = 0.6;     % [s] período cardíaco
+SBV  = 1500;    % [ml]
+
+% Elastancias
+Elv  = 2.0;     % [mmHg/ml]
+Erv  = 0.8;
+Eao  = 2.5;
+Evc  = 0.01;
+Epa  = 2.1;
+Epu  = 0.01;
+
+% Resistencias
+Rsys = 2.5;     % [mmHg·s/ml]
+Rpul = 0.4;
+Rmt  = 0.05;
+Rav  = 0.04;
+Rtc  = 0.04;
+Rpv  = 0.03;
+
+% Volúmenes no estresados
+VU_lv = 20;     % [ml]
+VU_rv = 20;
+
+%% Condiciones iniciales — vector de 6 estados
+% Orden: [VS_lv, VS_rv, VS_ao, VS_vc, VS_pa, VS_pu]
+VS0 = [100; 80; 100; 900; 80; 240];
+
+% Verificación: la suma debe ser igual a SBV
+if abs(sum(VS0) - SBV) > 1
+    error('La suma de VS0 no es igual a SBV. Revisa las condiciones iniciales.');
+else
+    disp('Parámetros cargados correctamente. Suma VS0 = SBV ');
+end

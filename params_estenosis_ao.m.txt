@@ -1,0 +1,26 @@
+% params_estenosis_ao.m
+% Basado en: ACC/AHA Guidelines, Westerhof "Snapshots of Hemodynamics"
+
+Wlv  = 80;      Wrv  = 80;
+T    = 0.6;     SBV  = 1500;
+
+% Elastancias — hipertrofia concéntrica compensatoria
+Elv  = 3.5;     % aumentada (normal=2.0) → ventrículo más rígido e hipertrófico
+Erv  = 0.8;
+Eao  = 2.5;
+Evc  = 0.01;
+Epa  = 2.1;
+Epu  = 0.01;
+
+% CAMBIO PRINCIPAL: Rav muy aumentada → obstrucción severa
+Rsys = 2.5;
+Rpul = 0.4;
+Rmt  = 0.05;
+Rav  = 1.5;     % aumentada ~37x (normal=0.04) → estenosis severa
+Rtc  = 0.04;
+Rpv  = 0.03;
+
+VU_lv = 20;
+VU_rv = 20;
+
+VS0 = [100; 80; 100; 900; 80; 240];
